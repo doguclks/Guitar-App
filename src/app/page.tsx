@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { Song } from '@/lib/types';
 import { SAMPLE_SONGS } from '@/lib/sampleSongs';
 import { extractUniqueChords } from '@/lib/chordpro';
+import { parseStrummingPatterns } from '@/lib/rhythm';
 import {
   Music,
   Plus,
@@ -15,6 +16,7 @@ import {
   Gauge,
   Layers,
   ArrowRight,
+  Keyboard,
 } from 'lucide-react';
 
 export default function HomePage() {
@@ -106,13 +108,24 @@ export default function HomePage() {
             </div>
           </div>
 
-          <Link
-            href="/songs/new"
-            className="px-4 py-2 bg-amber-500 hover:bg-amber-600 active:scale-95 text-black font-bold rounded-xl text-sm transition-all flex items-center gap-1.5 shadow-sm"
-          >
-            <Plus className="w-4 h-4 stroke-[2.5]" />
-            <span className="hidden sm:inline">Şarkı Ekle</span>
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/shortcuts"
+              className="px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 border border-zinc-200 dark:border-zinc-700"
+              title="Klavye Kısayolları ve Rehber"
+            >
+              <Keyboard className="w-4 h-4 text-amber-500" />
+              <span className="hidden sm:inline">Kısayollar</span>
+            </Link>
+
+            <Link
+              href="/songs/new"
+              className="px-4 py-2 bg-amber-500 hover:bg-amber-600 active:scale-95 text-black font-bold rounded-xl text-sm transition-all flex items-center gap-1.5 shadow-sm"
+            >
+              <Plus className="w-4 h-4 stroke-[2.5]" />
+              <span className="hidden sm:inline">Şarkı Ekle</span>
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -188,6 +201,7 @@ export default function HomePage() {
 
             {filteredSongs.map((song) => {
               const chords = extractUniqueChords(song.content);
+              const patterns = parseStrummingPatterns(song.strumming_pattern);
 
               return (
                 <Link
@@ -223,9 +237,25 @@ export default function HomePage() {
                           </span>
                         )}
 
-                        {song.strumming_pattern && (
-                          <span className="text-zinc-500 bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 rounded-md font-mono text-[11px]">
-                            {song.strumming_pattern}
+                        {patterns.length > 0 && (
+                          <span className="flex items-center gap-1 text-zinc-500 bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 rounded-md font-mono text-[11px]">
+                            {patterns.length === 1 ? (
+                              <>
+                                <span className="font-sans font-semibold text-zinc-400">
+                                  {patterns[0].type === 'arpeggio' ? 'Arpej:' : 'Ritim:'}
+                                </span>
+                                <span>{patterns[0].pattern}</span>
+                              </>
+                            ) : (
+                              <>
+                                <span className="font-sans font-bold text-amber-500">
+                                  {patterns.length} Kalıp
+                                </span>
+                                <span className="text-zinc-400 font-sans truncate max-w-[150px]">
+                                  ({patterns.map((p) => p.name).join(', ')})
+                                </span>
+                              </>
+                            )}
                           </span>
                         )}
 
